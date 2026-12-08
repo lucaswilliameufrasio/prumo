@@ -6,8 +6,23 @@ import { serveMcp } from "./mcp.ts"
 import { defaultStatePath, readState } from "./state.ts"
 import { prumoTools } from "./tools.ts"
 
+const VERSION = "0.1.0"
+
+const HELP = `prumo — estado local da fila de PRs do OpenCode
+
+uso:
+  prumo                 abre a TUI
+  prumo mcp             servidor MCP (stdio, somente leitura)
+  prumo --version       mostra a versão
+  prumo --help          mostra esta ajuda`
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(HELP)
+  process.exit(0)
+}
+
 if (process.argv.includes("--version") || process.argv.includes("-v")) {
-  console.log("prumo 0.1.0")
+  console.log(`prumo ${VERSION}`)
   process.exit(0)
 }
 
