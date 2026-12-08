@@ -1,6 +1,6 @@
 {
   "name": "prumo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Painel do estado local da fila de PRs do OpenCode",
