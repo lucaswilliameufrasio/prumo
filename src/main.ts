@@ -6,7 +6,7 @@ import { serveMcp } from "./mcp.ts"
 import { defaultStatePath, readState } from "./state.ts"
 import { prumoTools } from "./tools.ts"
 
-const VERSION = "0.1.0"
+import { VERSION } from "./version.ts"
 
 const HELP = `prumo — estado local da fila de PRs do OpenCode
 
