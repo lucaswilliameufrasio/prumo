@@ -21,18 +21,6 @@ function objectOf(value: unknown): Json | null {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Json) : null
 }
 
-function send(message: Json): void {
-  process.stdout.write(`${JSON.stringify(message)}\n`)
-}
-
-function reply(id: unknown, result: unknown): void {
-  send({ jsonrpc: "2.0", id, result })
-}
-
-function fail(id: unknown, code: number, message: string): void {
-  send({ jsonrpc: "2.0", id, error: { code, message } })
-}
-
 function toolResult(value: unknown, isError: boolean): Json {
   const text = typeof value === "string" ? value : JSON.stringify(value, null, 2)
   return { content: [{ type: "text", text }], isError }
@@ -46,12 +34,29 @@ export function serveMcp(name: string, version: string, tools: readonly McpTool[
   const decoder = new TextDecoder()
   let buffer = ""
   let pending = 0
+  let writesOutstanding = 0
   let ended = false
 
   function maybeExit(): void {
-    if (!ended || pending > 0) return
-    // Deixa o stdout esvaziar antes de sair: numa pipe a escrita é assíncrona.
-    setTimeout(() => process.exit(0), 10)
+    if (!ended || pending > 0 || writesOutstanding > 0) return
+    // Todas as respostas já foram entregues ao pipe: pode sair.
+    process.exit(0)
+  }
+
+  function send(message: Json): void {
+    writesOutstanding++
+    process.stdout.write(`${JSON.stringify(message)}\n`, () => {
+      writesOutstanding--
+      maybeExit()
+    })
+  }
+
+  function reply(id: unknown, result: unknown): void {
+    send({ jsonrpc: "2.0", id, result })
+  }
+
+  function fail(id: unknown, code: number, message: string): void {
+    send({ jsonrpc: "2.0", id, error: { code, message } })
   }
 
   function call(id: unknown, toolName: string, args: Json): void {

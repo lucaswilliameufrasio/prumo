@@ -51,6 +51,8 @@ Teclas: `↑↓` escolhe, `enter` detalha, `/` filtra, `ctrl+r` relê, `ctrl+c` 
 - `pendente` — parecer pronto mas ainda não publicado.
 - `entregue` — parecer entregue no chat.
 - `publicado` — revisão publicada no GitHub.
+- `desconhecido` — status cru fora dos estados conhecidos; não é contado como
+  entregue.
 - `janela` — dias restantes dos 45 do escopo da rotina; `expirou` já saiu.
 
 O status cru fica no detalhe (`enter`), porque a rotina grava texto livre.

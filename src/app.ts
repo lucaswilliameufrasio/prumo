@@ -34,7 +34,7 @@ export interface PrumoOptions {
 type Mode = "list" | "filter" | "detail"
 
 const PR_WIDTH = 34
-const STATE_WIDTH = 10
+const STATE_WIDTH = 12
 const AGE_WIDTH = 6
 const WINDOW_WIDTH = 8
 const SHA_WIDTH = 8
@@ -92,10 +92,17 @@ export function createPrumo(options: PrumoOptions): AppOptions {
     x = text(frame, x, 0, " · fila de PRs", frame.theme.muted, frame.rect)
 
     const counts = countStates(data.reviews)
+    const summary = [
+      `${counts.total} PRs`,
+      `${counts.pendente} pendentes`,
+      `${counts.entregue} entregues`,
+      `${counts.publicado} publicados`,
+    ]
+    if (counts.desconhecido > 0) summary.push(`${counts.desconhecido} desconhecidos`)
     const segments: Array<{ text: string; style: StyleInput }> = [
       { text: "agora", style: frame.theme.muted },
       {
-        text: `${counts.total} PRs · ${counts.pendente} pendentes · ${counts.entregue} entregues · ${counts.publicado} publicados`,
+        text: summary.join(" · "),
         style: frame.theme.muted,
       },
     ]
@@ -290,7 +297,12 @@ export function createPrumo(options: PrumoOptions): AppOptions {
         return false
       }
       if (mode === "filter") {
-        if (matchesShortcut(key, "escape") || matchesShortcut(key, "enter")) {
+        if (matchesShortcut(key, "escape")) {
+          query = ""
+          mode = "list"
+          return true
+        }
+        if (matchesShortcut(key, "enter")) {
           mode = "list"
           return true
         }
