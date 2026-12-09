@@ -3,7 +3,7 @@
 export const WINDOW_DAYS = 45
 const DAY = 24 * 60 * 60 * 1000
 
-export type PrState = "pendente" | "entregue" | "publicado"
+export type PrState = "pendente" | "entregue" | "publicado" | "desconhecido"
 
 export interface PrReview {
   key: string
@@ -30,7 +30,8 @@ export function normalizeState(raw: string): PrState {
   const value = raw.toLowerCase()
   if (value.includes("pendente")) return "pendente"
   if (value.includes("publicado")) return "publicado"
-  return "entregue"
+  if (value.includes("entregue")) return "entregue"
+  return "desconhecido"
 }
 
 export function splitKey(key: string): { owner: string; repo: string; number: number } | null {
@@ -73,7 +74,7 @@ export function parseState(value: unknown, now: number): PrReview[] {
   return sortReviews(reviews)
 }
 
-const RANK: Record<PrState, number> = { pendente: 0, entregue: 1, publicado: 2 }
+const RANK: Record<PrState, number> = { pendente: 0, desconhecido: 1, entregue: 2, publicado: 3 }
 
 export function sortReviews(list: readonly PrReview[]): PrReview[] {
   return list.slice().sort((left, right) => {
@@ -89,9 +90,10 @@ export function countStates(list: readonly PrReview[]): {
   pendente: number
   entregue: number
   publicado: number
+  desconhecido: number
   expired: number
 } {
-  const counts = { total: 0, pendente: 0, entregue: 0, publicado: 0, expired: 0 }
+  const counts = { total: 0, pendente: 0, entregue: 0, publicado: 0, desconhecido: 0, expired: 0 }
   for (const review of list) {
     counts.total++
     counts[review.state]++
@@ -103,7 +105,8 @@ export function countStates(list: readonly PrReview[]): {
 export function stateLabel(state: PrState): string {
   if (state === "pendente") return "pendente"
   if (state === "publicado") return "publicado"
-  return "entregue"
+  if (state === "entregue") return "entregue"
+  return "desconhecido"
 }
 
 export function shortSha(sha: string): string {

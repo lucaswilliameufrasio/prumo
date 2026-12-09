@@ -70,6 +70,19 @@ test("o filtro reduz a lista", () => {
   assert.doesNotMatch(screen, /auth/)
 })
 
+test("não apresenta status desconhecido como entregue", () => {
+  const reviews = parseState(
+    { "acme/auth#34": { createdAt: new Date(NOW - DAY).toISOString(), status: "erro" } },
+    NOW,
+  )
+  const app = appWith(() => ({ reviews, path: "/x", error: "" }))
+  app.settle()
+  const screen = app.screen().join("\n")
+  assert.match(screen, /desconhecido/)
+  assert.match(screen, /1 desconhecidos/)
+  assert.doesNotMatch(screen, /1 entregues/)
+})
+
 test("sem estado, explica o caminho", () => {
   const app = appWith(() => ({ reviews: [], path: "/x/nao.json", error: "sem estado em /x/nao.json" }))
   app.settle()

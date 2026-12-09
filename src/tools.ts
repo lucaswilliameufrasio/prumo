@@ -32,7 +32,7 @@ export function prumoTools(): McpTool[] {
       inputSchema: {
         type: "object",
         properties: {
-          state: { type: "string", enum: ["pendente", "entregue", "publicado"] },
+          state: { type: "string", enum: ["pendente", "entregue", "publicado", "desconhecido"] },
           query: { type: "string", description: "busca no PR, repo e status" },
           expiredOnly: { type: "boolean", description: "só o que saiu da janela de 45 dias" },
         },

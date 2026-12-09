@@ -27,10 +27,13 @@ test("separa owner, repo e número", () => {
   assert.equal(splitKey("sem-cerquilha"), null)
 })
 
-test("normaliza o status em três estados", () => {
+test("reconhece os estados conhecidos e marca o resto como desconhecido", () => {
   assert.equal(normalizeState("entregue no chat"), "entregue")
   assert.equal(normalizeState("pendente de publicação"), "pendente")
   assert.equal(normalizeState("publicado"), "publicado")
+  assert.equal(normalizeState("erro"), "desconhecido")
+  assert.equal(normalizeState("texto livre"), "desconhecido")
+  assert.equal(normalizeState(""), "desconhecido")
 })
 
 test("ordena pendentes primeiro e marca a janela de 45 dias", () => {
@@ -64,7 +67,31 @@ test("conta estados e expirados", () => {
     pendente: 1,
     entregue: 1,
     publicado: 1,
+    desconhecido: 0,
     expired: 1,
+  })
+})
+
+test("status desconhecido não conta como entregue", () => {
+  const reviews = parseState(
+    {
+      "o/r#1": { createdAt: iso(1), status: "erro ao publicar" },
+      "o/r#2": { createdAt: iso(2), status: "" },
+      "o/r#3": { createdAt: iso(3), status: "entregue no chat" },
+    },
+    NOW,
+  )
+  assert.deepEqual(
+    reviews.map((review) => review.state),
+    ["desconhecido", "desconhecido", "entregue"],
+  )
+  assert.deepEqual(countStates(reviews), {
+    total: 3,
+    pendente: 0,
+    entregue: 1,
+    publicado: 0,
+    desconhecido: 2,
+    expired: 0,
   })
 })
 
