@@ -83,6 +83,21 @@ test("não apresenta status desconhecido como entregue", () => {
   assert.doesNotMatch(screen, /1 entregues/)
 })
 
+test("escape limpa o filtro e volta à lista completa", () => {
+  const app = appWith(data)
+  app.settle()
+  app.press("/")
+  app.settle()
+  app.type("web")
+  app.settle()
+  assert.doesNotMatch(app.screen().join("\n"), /auth/)
+  app.press("escape")
+  app.settle()
+  const screen = app.screen().join("\n")
+  assert.match(screen, /acme\/auth#34/)
+  assert.doesNotMatch(screen, /filtro: web/)
+})
+
 test("sem estado, explica o caminho", () => {
   const app = appWith(() => ({ reviews: [], path: "/x/nao.json", error: "sem estado em /x/nao.json" }))
   app.settle()

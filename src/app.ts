@@ -297,7 +297,12 @@ export function createPrumo(options: PrumoOptions): AppOptions {
         return false
       }
       if (mode === "filter") {
-        if (matchesShortcut(key, "escape") || matchesShortcut(key, "enter")) {
+        if (matchesShortcut(key, "escape")) {
+          query = ""
+          mode = "list"
+          return true
+        }
+        if (matchesShortcut(key, "enter")) {
           mode = "list"
           return true
         }
